@@ -6,8 +6,10 @@ import TicketsPage from "./pages/tickets-page";
 import TicketPage from "./pages/ticket-page";
 import NewTicketPage from "./pages/newTicket-page";
 import ErrorPage from "./pages/error-page";
+import AdminUsersPage from "./pages/admin-users-page";
+import AdminSystemPage from "./pages/admin-system-page";
 import Role from "./components/role";
-import { getTickets } from "./services/authService";
+import { getTickets, getUsers } from "./services/authService";
 import { useAuth } from "./context/authContext";
 import { getTicketById } from "./services/authService";
 
@@ -67,6 +69,12 @@ const route = createBrowserRouter([
             },
             {
                 path: "tickets/new", element: <Role roles={["customer"]}><NewTicketPage /></Role>
+            },
+            {
+                path: "/admin/users", element: <Role roles={["admin"]}><AdminUsersPage /></Role>
+            },
+            {
+                path: "/admin/system", element: <Role roles={["admin"]}><AdminSystemPage /></Role>
             },
             {
                 path: "/*", element: <ErrorPage />
