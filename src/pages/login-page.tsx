@@ -1,19 +1,29 @@
 import { useState } from "react";
 import LoginForm from "../components/login";
 import RegisterForm from "../components/register";
+import { Button, CardContent, Container, Divider, Typography } from "@mui/material";
 
 
 const LoginPage: React.FC = () => {
   const [showLogin, setShowLogin] = useState(true);
 
   return (
-    <div>
-      {showLogin ? <LoginForm /> : <RegisterForm />}
+    <Container>
+      <CardContent>
+              <Typography variant="h5">
+                {showLogin ? "Login" : "Register"}
+      </Typography>
+
+        {showLogin ? <LoginForm /> : <RegisterForm />}
+
+      <Divider />
       
-      <button onClick={() => setShowLogin(!showLogin)}>
-        {showLogin ? "מעבר להרשמה" : "מעבר להתחברות"}
-      </button>
-    </div>
+      <Button onClick={() => setShowLogin(!showLogin)} variant="text">
+          {showLogin ? "Not registered yet? Skip to registration" : "Already registered? Skip to login"}
+      </Button>
+
+      </CardContent>
+    </Container>
   );
 };
 

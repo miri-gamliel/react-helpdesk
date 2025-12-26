@@ -3,6 +3,9 @@ import { login, register as registerCall} from "../services/authService";
 import * as yup from "yup"
 import { yupResolver } from "@hookform/resolvers/yup"
 import { useForm } from "react-hook-form"
+import { useNavigate } from "react-router-dom"
+import { useState } from "react";
+import { Box, Button, TextField } from "@mui/material";
 
 interface RegisterFormData {
   name: string
@@ -20,6 +23,9 @@ const schema = yup
 
 export default function RegisterForm() {
   const { dispatch}=useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false)
+  
   const {
     register,
     handleSubmit,
@@ -28,6 +34,8 @@ export default function RegisterForm() {
     resolver: yupResolver(schema),
   })
   const onSubmit = async(data:RegisterFormData) => {
+    try{
+      setLoading(true)
         const res = await registerCall(data.name, data.email, data.password);
         console.log("Registration response:", res);
         //במקרה שאין שגיאה בהרשמה נחבר את המשתמש אוטומטית
@@ -42,80 +50,61 @@ export default function RegisterForm() {
                     token: res2.data.token
                 }
             });
+            setLoading(false)
+            // Navigate to dashboard after successful registration and login
+            navigate("/dashboard");
         }
+      } catch (error) {
+        console.error("Registration error:", error);
+        setLoading(false)
+      }
 
 
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-    <label>Name:</label>
-      <input {...register("name")} />
-      <p>{errors.name?.message}</p>
+        <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+                <TextField
+        label="Name"
+        fullWidth
+        margin="normal"
+        {...register("name")}
+        error={!!errors.name}
+        helperText={errors.name?.message}
+      />
 
-      <label>Email:</label>
-      <input {...register("email")} />
-      <p>{errors.email?.message}</p>
 
-        <label>Password:</label>
-      <input {...register("password")} />
-      <p>{errors.password?.message}</p>
+      <TextField
+        label="Email"
+        fullWidth
+        margin="normal"
+        {...register("email")}
+        error={!!errors.email}
+        helperText={errors.email?.message}
+      />
 
-      <input type="submit" />
-    </form>
+      <TextField
+        label="Password"
+        type="password"
+        fullWidth
+        margin="normal"
+        {...register("password")}
+        error={!!errors.password}
+        helperText={errors.password?.message}
+      />
+      <Button
+        type="submit"
+        variant="contained"
+        fullWidth
+        sx={{ mt: 3 }}
+        disabled={loading}
+      >
+        Next
+      </Button>
+
+    </Box>
+
   )
 }
 
 
-// const RegisterForm: React.FC = () => {
-
-//     const {state, dispatch}=useAuth();
-//     const [name, setName] = useState<string>("");
-//     const [email, setEmail] = useState<string>("");
-//     const [password, setPassword] = useState<string>("");
-    
-//     const handleSubmit = async (e: React.FormEvent) => {
-//         e.preventDefault();
-//         const res = await register(name, email, password);
-//         console.log("Registration response:", res);
-//         //במקרה שאין שגיאה בהרשמה נחבר את המשתמש אוטומטית
-//         if(res.data.id)
-//         {
-//             console.log("Registering and logging in user:", res.data.user);
-//             const res2 = await login(email, password);
-//             dispatch({
-//                 type: "LOGIN",
-//                 payload: {
-//                     user: res2.data.user,
-//                     token: res2.data.token
-//                 }
-//             });
-//         }
-//     }
-
-//     return (
-//         <form onSubmit={handleSubmit}>
-//               <label>Name:</label>
-//               <input
-//                     type="text"
-//                     value={name}
-//                     onChange={(e) => setName(e.target.value)}
-//                />
-//            <label>Email:</label>
-//            <input 
-//                type="email"
-//                 value={email}
-//                 onChange={(e) => setEmail(e.target.value)}
-//             />
-//            <label>Password:</label>
-//            <input 
-//                type="password" 
-//                value={password} 
-//                onChange={(e) => setPassword(e.target.value)} 
-//            />
-//            <button type="submit">next</button>
-//         </form>
-//     )
-// }
-
-// export default RegisterForm;

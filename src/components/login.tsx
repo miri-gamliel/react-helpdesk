@@ -1,8 +1,11 @@
 import { login } from "../services/authService";
-import {  useAuth} from "../context/authContext";
+import { useAuth } from "../context/authContext";
 import { useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
+import { useNavigate } from "react-router-dom"
+import { Box, Button, TextField } from "@mui/material";
+import { useState } from "react";
 
 interface LoginFormData {
   email: string
@@ -17,7 +20,10 @@ const schema = yup
   .required()
 
 export default function LoginForm() {
-  const { dispatch}=useAuth();
+  const { dispatch } = useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false)
+
   const {
     register,
     handleSubmit,
@@ -25,65 +31,59 @@ export default function LoginForm() {
   } = useForm<LoginFormData>({
     resolver: yupResolver(schema),
   })
-  const onSubmit = async(data:LoginFormData) => {
-        const res =await login(data.email, data.password);
-        dispatch({
-            type: "LOGIN",
-            payload: {
-                user: res.data.user ,
-                token: res.data.token
-            }
-        });
-        localStorage.setItem("token", res.data.token);
+  const onSubmit = async (data: LoginFormData) => {
+    try {
+      setLoading(true)
+      const res = await login(data.email, data.password);
+      dispatch({
+        type: "LOGIN",
+        payload: {
+          user: res.data.user,
+          token: res.data.token
+        }
+      });
+      localStorage.setItem("token", res.data.token);
+      setLoading(false)
+
+      // Navigate to dashboard after successful login
+      navigate("/dashboard");
+    } catch (error) {
+      console.error("Login error:", error);
+      setLoading(false)
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <label>Email:</label>
-      <input {...register("email")} />
-      <p>{errors.email?.message}</p>
+    <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+      <TextField
+        label="Email"
+        fullWidth
+        margin="normal"
+        {...register("email")}
+        error={!!errors.email}
+        helperText={errors.email?.message}
+      />
 
-        <label>Password:</label>
-      <input {...register("password")} />
-      <p>{errors.password?.message}</p>
+      <TextField
+        label="Password"
+        type="password"
+        fullWidth
+        margin="normal"
+        {...register("password")}
+        error={!!errors.password}
+        helperText={errors.password?.message}
+      />
+      <Button
+        type="submit"
+        variant="contained"
+        fullWidth
+        sx={{ mt: 3 }}
+        disabled={loading}
+      >
+        Login
+      </Button>
 
-      <input type="submit" />
-    </form>
+    </Box>
   )
 }
-
-// const  LoginForm : React.FC = () => {
-//     const {state, dispatch}=useAuth();
-//     const [email, setEmail] = useState<string>("");
-//     const [password, setPassword] = useState<string>("");
-//     const  handleSubmit= async(e: React.FormEvent) => {
-//         e.preventDefault();
-//         const res =await login(email, password);
-//         dispatch({
-//             type: "LOGIN",
-//             payload: {
-//                 user: res.data.user ,
-//                 token: res.data.token
-//             }
-//         });
-//     };
-
-//     return (
-//         <form onSubmit={handleSubmit}>
-//            <label>Email:</label>
-//            <input 
-//                type="email"
-//                 value={email}
-//                 onChange={(e) => setEmail(e.target.value)}
-//             />
-//            <label>Password:</label>
-//            <input 
-//                type="password" 
-//                value={password} 
-//                onChange={(e) => setPassword(e.target.value)} 
-//            />
-//            <button type="submit">Login</button>
-//         </form>
-//     );
-// }
 
