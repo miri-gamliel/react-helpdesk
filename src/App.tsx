@@ -10,12 +10,9 @@ function App() {
   const location = useLocation();
   const navigate = useNavigate();
   
-  // Don't show header on login page
   const showHeader = state.user !== null && location.pathname !== '/login';
 
-  // Redirect to login or dashboard based on auth status (only once on mount)
   useEffect(() => {
-    // Only redirect if on root path
     if (location.pathname === '/') {
       if (state.user) {
         navigate('/dashboard');
@@ -28,7 +25,8 @@ function App() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       {showHeader && <Header />}
-      <Box sx={{ flex: 1 }}>
+      {/* Add padding-top to account for fixed header height (70px) */}
+      <Box sx={{ flex: 1, pt: showHeader ? '70px' : 0 }}>
         <Outlet/>
       </Box>
     </Box>

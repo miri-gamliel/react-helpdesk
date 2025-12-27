@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
 import { useNavigate } from "react-router-dom"
-import { Box, Button, TextField } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, TextField } from "@mui/material";
 import { useState } from "react";
 
 interface LoginFormData {
@@ -23,6 +23,7 @@ export default function LoginForm() {
   const { dispatch } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const {
     register,
@@ -49,16 +50,20 @@ export default function LoginForm() {
       navigate("/dashboard");
     } catch (error) {
       console.error("Login error:", error);
+      setErrorMsg("Invalid email or password"); // הודעה פשוטה למשתמש
       setLoading(false)
     }
   }
 
   return (
     <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+      {errorMsg && <Alert severity="error" sx={{ mb: 2 }}>{errorMsg}</Alert>}
       <TextField
         label="Email"
         fullWidth
         margin="normal"
+        autoComplete="email"
+        autoFocus
         {...register("email")}
         error={!!errors.email}
         helperText={errors.email?.message}
@@ -69,6 +74,7 @@ export default function LoginForm() {
         type="password"
         fullWidth
         margin="normal"
+        autoComplete="current-password"
         {...register("password")}
         error={!!errors.password}
         helperText={errors.password?.message}
@@ -80,8 +86,7 @@ export default function LoginForm() {
         sx={{ mt: 3 }}
         disabled={loading}
       >
-        Login
-      </Button>
+        {loading ? <CircularProgress size={24} color="inherit" /> : "Sign In"}      </Button>
 
     </Box>
   )

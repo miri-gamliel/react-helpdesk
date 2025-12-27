@@ -1,11 +1,12 @@
-import { Avatar, Button, Divider, List, ListItem, Stack, Typography } from "@mui/material";
+import { Avatar, Box, Button, Chip, Divider, List, ListItem, ListItemText, Paper, Stack, Typography } from "@mui/material";
 import type { Ticket } from "../pages/tickets-page";
 import type { Comment } from "../interfaces";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/authContext";
 import { addComment, getCommentsByTicketId } from "../services/authService";
 import AddCommentDialog from "./add-comment-dialog";
-
+import React from "react";
+import AddCommentIcon from '@mui/icons-material/AddComment';
 interface TicketProps {
     ticket: Ticket;
 }
@@ -45,42 +46,62 @@ export default function TicketComments({ ticket }: TicketProps) {
 
     return (
         <>
-            <List>
-                {comments.map((comment) => (
-                    <div key={comment.id}>
-                        <ListItem alignItems="flex-start">
-                            <Avatar sx={{ mr: 2 }}>
-                                {comment.author_name?.[0]?.toUpperCase() || "U"}
-                            </Avatar>
-                            <Stack>
-                                <Typography variant="subtitle2">
-                                    {comment.author_name || "Unknown Author"}
-                                </Typography>
-                                <Typography variant="caption" color="text.secondary">
-                                    {new Date(comment.created_at).toLocaleString("he-IL")}
-                                </Typography>
-                                <Typography variant="body1" >
-                                    {comment.content}
-                                </Typography>
-                            </Stack>
-                        </ListItem>
-                        <Divider component="li" />
-                    </div>
-                ))}
-            </List>
+        <Box sx={{ mt: 4 }}>
+            <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                Discussion
+                <Chip label={comments.length} size="small" />
+            </Typography>
+            
+            <Paper variant="outlined" sx={{ borderRadius: 3, bgcolor: '#fafafa' }}>
+                <List sx={{ p: 0 }}>
+                    {comments.length === 0 ? (
+                        <Typography sx={{ p: 3, textAlign: 'center', color: 'text.secondary' }}>
+                            No comments yet. Be the first to reply!
+                        </Typography>
+                    ) : (
+                        comments.map((comment, index) => (
+                            <React.Fragment key={comment.id}>
+                                <ListItem alignItems="flex-start" sx={{ py: 2 }}>
+                                    <Avatar sx={{ mr: 2, bgcolor: 'secondary.main' }}>
+                                        {comment.author_name?.[0]?.toUpperCase()}
+                                    </Avatar>
+                                    <ListItemText
+                                        primary={
+                                            <Stack direction="row" justifyContent="space-between">
+                                                <Typography variant="subtitle2" fontWeight="bold">
+                                                    {comment.author_name}
+                                                </Typography>
+                                                <Typography variant="caption" color="text.secondary">
+                                                    {new Date(comment.created_at).toLocaleString("en-GB")}
+                                                </Typography>
+                                            </Stack>
+                                        }
+                                        secondary={
+                                            <Typography variant="body2" color="text.primary" sx={{ mt: 1 }}>
+                                                {comment.content}
+                                            </Typography>
+                                        }
+                                    />
+                                </ListItem>
+                                {index < comments.length - 1 && <Divider component="li" />}
+                            </React.Fragment>
+                        ))
+                    )}
+                </List>
+            </Paper>
 
-
-            <Button variant="contained" onClick={handleOpen} sx={{ mt: 2 }}>
-                Add comment
+            <Button 
+                variant="contained" 
+                fullWidth 
+                onClick={handleOpen} 
+                sx={{ mt: 2, py: 1.5, borderRadius: 2 }}
+                startIcon={<AddCommentIcon />}
+            >
+                Post a Reply
             </Button>
 
-            <AddCommentDialog
-                open={open}
-                onClose={handleClose}
-                onSubmit={submitAddComment}
-            />
-
-
+            <AddCommentDialog open={open} onClose={handleClose} onSubmit={submitAddComment} />
+        </Box>
         </>
     );
 }
